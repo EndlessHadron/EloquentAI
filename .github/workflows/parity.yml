@@ -1,0 +1,25 @@
+name: Parity
+
+# Compares the live site with the live reference. Started by hand from the Actions tab.
+on: workflow_dispatch
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLONE_URL: https://eloquent-case-study-three.vercel.app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:parity
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: differences
+          path: test-results
